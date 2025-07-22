@@ -35,12 +35,12 @@ const CounsellorLogin = () => {
         withCredentials: true,
       });
       if (res.data.success) {
-        if (res.data.user.verification === "pending") {
+        if (res.data.userDetails.verification === "pending") {
           setIsVerified(true);
           toast.success("Your account is under verification!");
         } else {
           setIsVerified(false);
-          dispatch(setUser(res.data.user));
+          dispatch(setUser(res.data.userDetails));
           navigate("/");
           toast.success(res.data.message);
         }

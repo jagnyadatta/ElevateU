@@ -127,6 +127,26 @@ export const login = async (req, res) => {
       // };
 
       const firstName = user.name.split(' ')[0];
+      const userDetails = {
+        _id : user._id,
+        name: user.name,
+        email: user.email,
+        gender: user.gender,
+        phoneNumber: user.phoneNumber,
+        collegeName: user.collegeName,
+        branch: user.branch,
+        examName: user.examName,
+        rank: user.rank,
+        passoutYear : user.passoutYear,
+        about: user.about,
+        registrationNumber: user.registrationNumber,
+        profileImage: user.profileImage,
+        rankCard: user.rankCard,
+        collegeIdCard: user.collegeIdCard,
+        studentList: user.studentList,
+        role: user.role,
+        verification: user.verification
+      }
   
       return res.status(200)
         .cookie("token", token, {
@@ -136,7 +156,7 @@ export const login = async (req, res) => {
         })
         .json({
             message: `Welcome back ${firstName}`,
-            user,
+            userDetails,
             success: true,
           });
     } catch (error) {

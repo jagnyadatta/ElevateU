@@ -37,11 +37,11 @@ const ChatBox = ({senderId, receiverId}) => {
         });
         const check = user.data;
         if (check.success) {
-          if (check.user1) {
-            setCurrUser(check.user1);
+          if (check.userDetails1) {
+            setCurrUser(check.userDetails1);
           }
-          if (check.user2) {
-            setCurrUser(check.user2);
+          if (check.userDetails2) {
+            setCurrUser(check.userDetails2);
           }
         }
         const res = await axios.get(`${CHAT_API_END_POINT}/${senderId}/${receiverId}`);

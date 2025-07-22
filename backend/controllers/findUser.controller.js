@@ -13,18 +13,49 @@ export const findUser = async (req, res) => {
 
     const user1 = await counsellorPerson.findOne({ _id });
     if (user1) {
+      const userDetails1 = {
+        _id : user1._id,
+        name: user1.name,
+        email: user1.email,
+        gender: user1.gender,
+        phoneNumber: user1.phoneNumber,
+        collegeName: user1.collegeName,
+        branch: user1.branch,
+        examName: user1.examName,
+        rank: user1.rank,
+        passoutYear : user1.passoutYear,
+        about: user1.about,
+        registrationNumber: user1.registrationNumber,
+        profileImage: user1.profileImage,
+        rankCard: user1.rankCard,
+        collegeIdCard: user1.collegeIdCard,
+        studentList: user1.studentList,
+        role: user1.role,
+        verification: user1.verification
+      }
       return res.status(200).json({
         message: "Found user is COUNSELLOR!",
-        user1,
+        userDetails1,
         success: true,
       });
     }
 
     const user2 = await Student.findOne({ _id });
     if (user2) {
+      const userDetails2 = {
+        about: user2.about,
+        counsellorList: user2.counsellorList,
+        email: user2.email,
+        gender: user2.gender,
+        name: user2.name,
+        phoneNumber: user2.phoneNumber,
+        profileImage: user2.profileImage,
+        role: user2.role,
+        _id: user2._id
+      }
       return res.status(200).json({
         message: "Found user is STUDENT!",
-        user2,
+        userDetails2,
         success: true,
       });
     }

@@ -106,14 +106,18 @@ export const register = async (req, res) => {
         expiresIn: "1d",
       });
   
-      // user = {
-      //   _id: user._id,
-      //   name: user.name,
-      //   email: user.email,
-      //   role: user.role,
-      //   profileImage: user.profileImage,
-      //   counsellorList: user.counsellorList,
-      // };
+      const userDetails = {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      gender: user.gender,
+      phoneNumber: user.gender,
+      about: user.about,
+      counsellorList: user.counsellorList,
+      role: user.role,
+      profileImage: user.profileImage,
+      slug: user.slug
+    }
 
       const firstName = user.name.split(' ')[0];
   
@@ -125,7 +129,7 @@ export const register = async (req, res) => {
         })
         .json({
           message: `Welcome back ${firstName}`,
-          user,
+          userDetails,
           success: true,
         });
     } catch (error) {

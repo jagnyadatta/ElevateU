@@ -33,7 +33,7 @@ const StudentLogin = () => {
         withCredentials: true,
       });
       if (res.data.success) {
-        dispatch(setUser(res.data.user));
+        dispatch(setUser(res.data.userDetails));
         navigate("/");  
         toast.success(res.data.message);
       }
