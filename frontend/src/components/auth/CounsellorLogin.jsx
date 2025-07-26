@@ -80,6 +80,7 @@ const CounsellorLogin = () => {
                 onChange={changeEventHandler}
                 placeholder="demo123@gmail.com"
                 className="mt-2"
+                required={true}
               />
             </div>
             <div className="my-2">
@@ -91,6 +92,7 @@ const CounsellorLogin = () => {
                 onChange={changeEventHandler}
                 placeholder="**********"
                 className="mt-2"
+                required={true}
               />
               <p className="text-sm text-right mt-3 text-blue-600 hover:underline cursor-pointer">
                 <a href="/counsellor/forgot-password">Forgot Password?</a>
