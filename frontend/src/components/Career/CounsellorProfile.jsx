@@ -1,27 +1,39 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, Link } from "react-router-dom";
 import Footer from "../shared/Footer";
+import Navbar from "../shared/Navbar";
 import Loader from "../ui/Loader";
 import {
   FIND_USER_API_END_POINT,
   STUDENT_API_END_POINT,
 } from "@/utils/constant";
 import axios from "axios";
-// import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 import AleartLogin from "../ui/AleartLogin";
 import { setUser } from "@/redux/authSlice";
 import StudentSlotBooking from "../Home/StudentSlotBooking";
+import { 
+  Building, 
+  GraduationCap, 
+  Award, 
+  ShieldCheck, 
+  Star, 
+  MessageSquare, 
+  Calendar,
+  CheckCircle2,
+  ArrowLeft
+} from "lucide-react";
+import { Button } from "../ui/button";
 
 const CounsellorProfile = () => {
   const concernsList = [
-    "Career Guidance",
-    "Internship Tips",
-    "Resume Review",
-    "Interview Preparation",
-    "Higher Studies Advice",
-    "Personal Development",
+    "Branch vs. College trade-offs (IIT/NIT/BITS)",
+    "Realistic curriculum rigor & academic workload",
+    "On-campus placement statistics & internship hunt",
+    "Postgraduate avenues (GATE, CAT, MS abroad)",
+    "Hostel culture, clubs, and extracurricular life",
+    "Specialized subject preparation & book recommendations",
   ];
 
   const { user } = useSelector((store) => store.auth);
@@ -62,7 +74,7 @@ const CounsellorProfile = () => {
             dispatch(setUser(updatedUser));
           }
 
-          toast.success("Counsellor added successfully!");
+          toast.success("Counsellor connected successfully!");
           navigate("/student/dashboard");
         }
       } catch (err) {
@@ -107,91 +119,144 @@ const CounsellorProfile = () => {
     return <AleartLogin />;
   }
 
-  const starImage =
-    "https://upload.wikimedia.org/wikipedia/commons/4/44/Plain_Yellow_Star.png";
-
   return (
-    <div className="flex flex-col lg:flex-row min-h-screen mt-[50px] p-4 lg:pl-[400px]">
-      {/* Left Profile Section */}
-      <div className="w-full lg:w-[350px] lg:fixed lg:top-[70px] lg:left-6 bg-white p-6 rounded-2xl shadow-lg flex flex-col items-center justify-start mb-6 lg:mb-0">
-        <img
-          src={currUser.profileImage}
-          alt="Profile"
-          className="w-40 h-40 rounded-full object-cover mb-4"
-        />
-        <h2 className="text-xl font-bold text-gray-800 mb-6">
-          {currUser.name}
-        </h2>
-        <div className="flex flex-col space-y-4 text-gray-700 w-full mb-6">
-          <div>
-            <p className="text-sm text-gray-500">Rank Number</p>
-            <h2 className="text-xl font-bold">#{currUser.rank}</h2>
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">College Name</p>
-            <h2 className="text-lg font-semibold">{currUser.collegeName}</h2>
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Branch Name</p>
-            <h2 className="text-lg font-semibold">{currUser.branch}</h2>
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Passout Year</p>
-            <h2 className="text-lg font-semibold">{currUser.passoutYear}</h2>
-          </div>
-        </div>
-
-        <div className="flex w-full gap-4">
-          <button
-            className="flex-1 bg-blue-500 text-white px-4 py-2 rounded-xl hover:bg-blue-600 hover:cursor-pointer"
-            onClick={() => handleOperation(studentId, counsellorId)}
-          >
-            Continue
-          </button>
-        </div>
+    <div className="min-h-screen font-primary bg-slate-50/50 dark:bg-slate-950/50 text-slate-900 dark:text-slate-100 flex flex-col justify-between">
+      
+      {/* Top Navbar */}
+      <div className="fixed w-full top-5 flex justify-center z-50">
+        <Navbar />
       </div>
 
-      {/* Right Scrollable Section */}
-      <div className="flex-1 lg:pl-8 space-y-6">
-        <div className="bg-white p-6 rounded-2xl shadow-lg">
-          <h3 className="text-2xl font-bold mb-4 text-[#3b66ff]">About</h3>
-          <p className="text-gray-700">{currUser.about}</p>
-        </div>
+      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-16">
+        
+        {/* Back Link */}
+        <Link
+          to="/counsellor/all"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-blue-600 mb-6 transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back to All Counsellors</span>
+        </Link>
 
-        <div className="bg-white p-6 rounded-2xl shadow-lg">
-          <h3 className="text-2xl font-bold mb-4 text-[#3b66ff]">Rating</h3>
-          <div className="flex items-center gap-2">
-            {[...Array(5)].map((_, index) => (
-              <img
-                key={index}
-                src={starImage}
-                alt="Star"
-                className="w-6 h-6 object-contain"
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* Left Column: Fixed/Sticky Counsellor Card */}
+          <div className="lg:col-span-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-6 lg:sticky lg:top-28">
+            <div className="flex flex-col items-center text-center">
+              <div className="relative mb-4">
+                <img
+                  src={currUser.profileImage || "/image/ElevateU.png"}
+                  alt={currUser.name}
+                  className="w-36 h-36 rounded-2xl object-cover ring-4 ring-blue-500/20 shadow-md"
+                />
+                <span className="absolute bottom-1 right-1 bg-emerald-500 text-white p-1 rounded-full ring-2 ring-white dark:ring-slate-900">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                </span>
+              </div>
+
+              <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                {currUser.name}
+              </h2>
+              <p className="text-xs text-blue-600 dark:text-blue-400 font-semibold mt-0.5">
+                Verified Counsellor & Mentor
+              </p>
+            </div>
+
+            <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <span className="text-[11px] text-slate-400 block">Current College</span>
+                <span className="font-bold text-sm text-slate-800 dark:text-slate-200 flex items-center gap-1.5 mt-0.5">
+                  <Building className="w-4 h-4 text-blue-500" />
+                  {currUser.collegeName}
+                </span>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <span className="text-[11px] text-slate-400 block">Stream / Branch</span>
+                <span className="font-bold text-sm text-slate-800 dark:text-slate-200 block mt-0.5">
+                  {currUser.branch}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                  <span className="text-[11px] text-slate-400 block">Exam Rank</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">
+                    #{currUser.rank || "Verified"}
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                  <span className="text-[11px] text-slate-400 block">Passout Year</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">
+                    {currUser.passoutYear || "2025"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <Button
+                className="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-md shadow-blue-500/20 cursor-pointer flex items-center justify-center gap-2"
+                onClick={() => handleOperation(studentId, counsellorId)}
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>Connect & Start Chat</span>
+              </Button>
+            </div>
+          </div>
+
+          {/* Right Column: About, Slot Booking Calendar & Concerns */}
+          <div className="lg:col-span-8 space-y-6">
+            
+            {/* About Card */}
+            <div className="bg-white dark:bg-slate-900 p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <GraduationCap className="w-5 h-5 text-blue-600" />
+                <span>About Mentor</span>
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                {currUser.about || "Senior mentor providing 1-on-1 career guidance, branch comparisons, and admission preparation assistance."}
+              </p>
+            </div>
+
+            {/* LIVE SLOT BOOKING ENGINE */}
+            <div className="bg-white dark:bg-slate-900 p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <StudentSlotBooking
+                counsellorId={counsellorId}
+                counsellorName={currUser.name}
+                counsellorCollege={currUser.collegeName}
+                onBookingSuccess={() => {
+                  toast.success("Appointment successfully registered! You can view it in your dashboard.");
+                }}
               />
-            ))}
-            <span className="text-gray-600 ml-2">(5.0)</span>
+            </div>
+
+            {/* Topics You Can Discuss */}
+            <div className="bg-white dark:bg-slate-900 p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                <span>Topics You Can Discuss with {currUser.name}</span>
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                {concernsList.map((concern, index) => (
+                  <div
+                    key={index}
+                    className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center gap-2.5 text-slate-700 dark:text-slate-300"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
+                    <span>{concern}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
           </div>
+
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-lg">
-          <StudentSlotBooking />
-        </div>
+      </main>
 
-        <div className="bg-white p-6 rounded-2xl shadow-lg">
-          <h3 className="text-2xl font-bold mb-4 text-[#3b66ff]">
-            Make Student Concern With {currUser.name}
-          </h3>
-          <ul className="list-disc list-inside text-gray-700 space-y-2">
-            {concernsList.map((concern, index) => (
-              <li key={index}>{concern}</li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="bg-blue-500 p-6 mt-6 rounded-2xl shadow-lg">
-          <Footer />
-        </div>
-      </div>
+      <Footer />
     </div>
   );
 };

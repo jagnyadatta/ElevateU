@@ -13,6 +13,7 @@ import findUserRoute from "./routes/findUser.route.js";
 import messageRoute from "./routes/message.route.js";
 import adminRoute from "./routes/admin.route.js";
 import aiChatRoute from "./routes/ai.route.js";
+import appointmentRoute from "./routes/appointment.route.js";
 import fetch from "node-fetch";
 import { setServers } from "node:dns";
 
@@ -80,6 +81,7 @@ app.use("/elevateu/v1/counsellor", counsellorRoute);
 app.use("/elevateu/v1/chat", messageRoute);
 app.use("/elevateu/v1/aipage", aiChatRoute);
 app.use("/elevateu/admin", adminRoute);
+app.use("/elevateu/v1/appointment", appointmentRoute);
 
 app.get("/", (req, res) => {
   return res.status(200).json({

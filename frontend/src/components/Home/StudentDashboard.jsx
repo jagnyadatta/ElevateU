@@ -1,5 +1,5 @@
 import ChatBox from "@/check/ChatBox";
-import { FIND_USER_API_END_POINT } from "@/utils/constant";
+import { FIND_USER_API_END_POINT, APPOINTMENT_API_END_POINT } from "@/utils/constant";
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -33,7 +33,10 @@ import {
   Compass,
   ArrowRight,
   Camera,
-  ExternalLink
+  ExternalLink,
+  Clock,
+  AlertCircle,
+  Ban
 } from "lucide-react";
 import { Button } from "../ui/button";
 import StudentSlotBooking from "./StudentSlotBooking";
@@ -95,6 +98,61 @@ const StudentDashboard = () => {
   const counsellors = Array.isArray(user?.counsellorList)
     ? user.counsellorList.map(Object)
     : [];
+
+  // Appointments State
+  const [studentAppointments, setStudentAppointments] = useState([]);
+  const [loadingAppointments, setLoadingAppointments] = useState(false);
+  const [appointmentTab, setAppointmentTab] = useState("list"); // 'list' | 'book'
+  const [selectedBookingCounsellorId, setSelectedBookingCounsellorId] = useState("");
+
+  const fetchStudentAppointments = async () => {
+    try {
+      setLoadingAppointments(true);
+      const res = await axios.get(`${APPOINTMENT_API_END_POINT}/student-appointments`, {
+        withCredentials: true,
+      });
+      if (res.data.success) {
+        setStudentAppointments(res.data.appointments || []);
+      }
+    } catch (err) {
+      console.error("Failed to fetch student appointments:", err);
+    } finally {
+      setLoadingAppointments(false);
+    }
+  };
+
+  const handleCancelAppointment = async (appointmentId) => {
+    if (!window.confirm("Are you sure you want to cancel this appointment session?")) return;
+    try {
+      const res = await axios.put(
+        `${APPOINTMENT_API_END_POINT}/status`,
+        {
+          appointmentId,
+          status: "CANCELLED",
+          cancellationReason: "Cancelled by student from dashboard",
+        },
+        { withCredentials: true }
+      );
+      if (res.data.success) {
+        toast.success("Appointment cancelled successfully.");
+        fetchStudentAppointments();
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to cancel appointment.");
+    }
+  };
+
+  useEffect(() => {
+    if (user) {
+      fetchStudentAppointments();
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (counsellors.length > 0 && !selectedBookingCounsellorId) {
+      setSelectedBookingCounsellorId(counsellors[0]?.counsellorId || counsellors[0]?._id);
+    }
+  }, [counsellors, selectedBookingCounsellorId]);
 
   const handleChat = (index, id) => {
     setSelectedCounsellorIndex(index);
@@ -853,18 +911,272 @@ const StudentDashboard = () => {
              ========================================================================= */}
           {activePage === "appointments" && (
             <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
-              <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-                <h3 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-                  Counselling Slot Reservations
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Book convenient consultation sessions with your mentors.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div>
+                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                    Counselling Slot Reservations
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Manage your upcoming sessions and reserve 1-on-1 consultations with your mentors.
+                  </p>
+                </div>
+
+                {/* Sub Tab Switcher */}
+                <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200/80 dark:border-slate-700 self-start sm:self-auto">
+                  <button
+                    type="button"
+                    onClick={() => setAppointmentTab("list")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                      appointmentTab === "list"
+                        ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    }`}
+                  >
+                    <span>My Sessions</span>
+                    {studentAppointments.length > 0 && (
+                      <span className="w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center font-bold">
+                        {studentAppointments.length}
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAppointmentTab("book")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                      appointmentTab === "book"
+                        ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    }`}
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>Book New Session</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                <StudentSlotBooking />
-              </div>
+              {/* Tab 1: My Sessions */}
+              {appointmentTab === "list" && (
+                <div className="space-y-4">
+                  {loadingAppointments ? (
+                    <div className="py-12 text-center text-xs text-slate-400 animate-pulse bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-8">
+                      Loading your counselling sessions...
+                    </div>
+                  ) : studentAppointments.length === 0 ? (
+                    <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200/80 dark:border-slate-800 text-center space-y-4">
+                      <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/60 dark:border-blue-800/40 flex items-center justify-center mx-auto text-blue-600 dark:text-blue-400">
+                        <Calendar className="w-7 h-7" />
+                      </div>
+                      <div className="max-w-md mx-auto space-y-1">
+                        <h4 className="font-bold text-slate-900 dark:text-white text-base">
+                          No Booked Sessions Yet
+                        </h4>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          Schedule a 1-on-1 consultation session with experienced counsellors for personalized guidance on admissions, careers, and branches.
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-center gap-3 pt-2">
+                        <Button
+                          onClick={() => setAppointmentTab("book")}
+                          className="h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-md shadow-blue-500/25"
+                        >
+                          Book a Consultation
+                        </Button>
+                        <Link to="/counsellor/all">
+                          <Button
+                            variant="outline"
+                            className="h-9 px-4 rounded-xl border-slate-200 dark:border-slate-800 text-xs font-semibold"
+                          >
+                            Explore Counsellors
+                          </Button>
+                        </Link>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-4">
+                      {studentAppointments.map((apt) => {
+                        const statusColors = {
+                          CONFIRMED: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border-emerald-500/20",
+                          COMPLETED: "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400 border-blue-500/20",
+                          CANCELLED: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 border-rose-500/20",
+                          REJECTED: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border-slate-200",
+                        };
+
+                        return (
+                          <div
+                            key={apt._id}
+                            className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4"
+                          >
+                            <div className="flex items-start gap-4">
+                              <img
+                                src={apt.counsellorId?.profileImage || "/image/ElevateU.png"}
+                                alt={apt.counsellorId?.name || "Counsellor"}
+                                className="w-12 h-12 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                              />
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">
+                                    {apt.counsellorId?.name || "Counsellor"}
+                                  </h4>
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider ${
+                                      statusColors[apt.status] || "bg-slate-100 text-slate-600"
+                                    }`}
+                                  >
+                                    {apt.status}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
+                                  <span className="flex items-center gap-1 font-medium">
+                                    <Calendar className="w-3.5 h-3.5 text-blue-500" />
+                                    {apt.date}
+                                  </span>
+                                  <span className="flex items-center gap-1 font-medium">
+                                    <Clock className="w-3.5 h-3.5 text-blue-500" />
+                                    {apt.startTime} - {apt.endTime} ({apt.durationMinutes || 30}m)
+                                  </span>
+                                  {apt.counsellorId?.college && (
+                                    <span className="flex items-center gap-1">
+                                      <Building className="w-3.5 h-3.5" />
+                                      {apt.counsellorId.college}
+                                    </span>
+                                  )}
+                                </div>
+                                {apt.concernTopic && (
+                                  <p className="text-xs text-slate-700 dark:text-slate-300 font-medium pt-1">
+                                    Topic: <span className="text-blue-600 dark:text-blue-400">{apt.concernTopic}</span>
+                                  </p>
+                                )}
+                                {apt.notes && (
+                                  <p className="text-[11px] text-slate-500 dark:text-slate-400 italic">
+                                    Note: {apt.notes}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="flex items-center gap-2 self-end md:self-center shrink-0">
+                              {apt.status === "CONFIRMED" && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCancelAppointment(apt._id)}
+                                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900 transition-colors flex items-center gap-1 cursor-pointer"
+                                >
+                                  <Ban className="w-3.5 h-3.5" />
+                                  <span>Cancel</span>
+                                </button>
+                              )}
+                              <Button
+                                variant="outline"
+                                onClick={() => {
+                                  const targetId = apt.counsellorId?._id;
+                                  const idx = counsellors.findIndex(
+                                    (c) => (c.counsellorId || c._id) === targetId
+                                  );
+                                  handleChat(idx >= 0 ? idx : 0, targetId);
+                                }}
+                                className="h-8 px-3 rounded-xl border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-blue-400"
+                              >
+                                <MessageSquare className="w-3.5 h-3.5 mr-1" />
+                                Chat
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Tab 2: Book New Session */}
+              {appointmentTab === "book" && (
+                <div className="space-y-6">
+                  {counsellors.length === 0 ? (
+                    <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200/80 dark:border-slate-800 text-center space-y-4">
+                      <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/60 dark:border-blue-800/40 flex items-center justify-center mx-auto text-blue-600 dark:text-blue-400">
+                        <Users className="w-7 h-7" />
+                      </div>
+                      <div className="max-w-md mx-auto space-y-1">
+                        <h4 className="font-bold text-slate-900 dark:text-white text-base">
+                          No Connected Mentors Yet
+                        </h4>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          To book a slot, discover and connect with our verified university counsellors first.
+                        </p>
+                      </div>
+                      <div className="pt-2">
+                        <Link to="/counsellor/all">
+                          <Button className="h-9 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-md shadow-blue-500/25">
+                            Browse All Counsellors
+                          </Button>
+                        </Link>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-6">
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+                          1. Choose Mentor
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                          {counsellors.map((c) => {
+                            const cId = c.counsellorId || c._id;
+                            const isSelected = selectedBookingCounsellorId === cId;
+                            return (
+                              <button
+                                key={cId}
+                                type="button"
+                                onClick={() => setSelectedBookingCounsellorId(cId)}
+                                className={`p-3 rounded-2xl border text-left flex items-center gap-3 transition-all cursor-pointer ${
+                                  isSelected
+                                    ? "bg-blue-50/80 dark:bg-blue-950/60 border-blue-600 dark:border-blue-500 shadow-sm"
+                                    : "bg-slate-50 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-700 hover:border-blue-300"
+                                }`}
+                              >
+                                <img
+                                  src={c.profileImage || "/image/ElevateU.png"}
+                                  alt={c.name}
+                                  className="w-10 h-10 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                                />
+                                <div className="truncate">
+                                  <h5 className="font-bold text-xs text-slate-900 dark:text-white truncate">
+                                    {c.name}
+                                  </h5>
+                                  <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                    {c.email || c.college || "Counsellor"}
+                                  </p>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="border-t border-slate-100 dark:border-slate-800 pt-6">
+                        {selectedBookingCounsellorId ? (
+                          <StudentSlotBooking
+                            counsellorId={selectedBookingCounsellorId}
+                            counsellorName={
+                              counsellors.find(
+                                (c) => (c.counsellorId || c._id) === selectedBookingCounsellorId
+                              )?.name
+                            }
+                            onBookingSuccess={() => {
+                              fetchStudentAppointments();
+                              setAppointmentTab("list");
+                            }}
+                          />
+                        ) : (
+                          <p className="text-xs text-slate-500 text-center py-6">
+                            Select a mentor above to check available slots.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
